@@ -819,44 +819,66 @@
     ctx.translate(pos.x, pos.y - 10);
     ctx.rotate(visualTiltRad);
 
-    // Wheels
-    ctx.fillStyle = "#2b201c";
-    ctx.strokeStyle = "#8a6d60";
-    ctx.lineWidth = 2;
+    // Mining cart wheels with spokes
     for (const wx of [-22, 22]) {
+      ctx.fillStyle = "#1f1714";
+      ctx.strokeStyle = "#9c7e70";
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
-      ctx.arc(wx, 6, 7, 0, Math.PI * 2);
+      ctx.arc(wx, 6, 7.5, 0, Math.PI * 2);
       ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = "#ffae34";
+      ctx.lineWidth = 1.2;
+      const spoke = distanceAlongPath * 0.14;
+      ctx.beginPath();
+      ctx.moveTo(wx + Math.cos(spoke) * 5, 6 + Math.sin(spoke) * 5);
+      ctx.lineTo(wx - Math.cos(spoke) * 5, 6 - Math.sin(spoke) * 5);
       ctx.stroke();
     }
 
-    // Platform deck
-    ctx.fillStyle = "#5c4338";
+    // Iron & basalt mining cart chassis
+    ctx.fillStyle = "#3a2b25";
     ctx.strokeStyle = Math.abs(platformTilt) > LEVELS[levelIndex].tolerance ? "#e03a28" : "#ffae34";
     ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.roundRect(-36, -6, 72, 11, 4);
+    ctx.moveTo(-36, -6);
+    ctx.lineTo(36, -6);
+    ctx.lineTo(30, 5);
+    ctx.lineTo(-30, 5);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Cargo crate (if not falling off)
+    // Side rails / rivets
+    ctx.fillStyle = "#8a6d60";
+    for (const rx of [-24, 0, 24]) {
+      ctx.beginPath();
+      ctx.arc(rx, -1, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Cargo crate (slides when tilted excessively)
     if (!cargoFall) {
       ctx.fillStyle = "#d9922b";
       ctx.strokeStyle = "#291810";
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.roundRect(cargoSlide - 13, -30, 26, 24, 4);
+      ctx.roundRect(cargoSlide - 14, -31, 28, 25, 4);
       ctx.fill();
       ctx.stroke();
 
-      // Core glow band on cargo
+      // Strapping & glowing volcanic core inside cargo
+      ctx.fillStyle = "#5c3b1e";
+      ctx.fillRect(cargoSlide - 14, -22, 28, 4);
       ctx.fillStyle = "#ffe08a";
-      ctx.fillRect(cargoSlide - 8, -21, 16, 5);
+      ctx.fillRect(cargoSlide - 7, -15, 14, 5);
     }
 
     ctx.restore();
 
-    // Falling cargo animation
+    // Falling cargo animation into the lava river below
     if (cargoFall) {
       ctx.save();
       ctx.translate(cargoFall.x, cargoFall.y);
@@ -865,10 +887,20 @@
       ctx.strokeStyle = "#291810";
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.roundRect(-13, -12, 26, 24, 4);
+      ctx.roundRect(-14, -12, 28, 25, 4);
       ctx.fill();
       ctx.stroke();
+      ctx.fillStyle = "#ffe08a";
+      ctx.fillRect(-7, -3, 14, 5);
       ctx.restore();
+
+      // Lava splash ring when cargo hits the molten river
+      if (cargoFall.y >= H - 34) {
+        ctx.fillStyle = "rgba(255, 224, 102, 0.75)";
+        ctx.beginPath();
+        ctx.ellipse(cargoFall.x, H - 28, 26, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
   }
 
