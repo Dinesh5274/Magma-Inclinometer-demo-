@@ -179,6 +179,53 @@
     osc.stop(audioCtx.currentTime + duration + 0.02);
   }
 
+  // --- Progress Persistence (localStorage) ---
+  const STORAGE_KEY = "magma_inclinometer_progress_v1";
+  let unlockedMax = 0; // highest unlocked level index (0-based)
+  let clearedLevels = new Set();
+
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      if (typeof data.unlockedMax === "number") {
+        unlockedMax = clamp(data.unlockedMax, 0, LEVELS.length - 1);
+      }
+      if (Array.isArray(data.cleared)) {
+        clearedLevels = new Set(data.cleared);
+      }
+    } catch (_) {}
+  }
+
+  function saveProgress() {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ unlockedMax, cleared: Array.from(clearedLevels) })
+      );
+    } catch (_) {}
+  }
+
+  function updateLevelSelectUI() {
+    levelCards.forEach((card) => {
+      const idx = parseInt(card.dataset.level, 10) || 0;
+      const locked = idx > unlockedMax;
+      const cleared = clearedLevels.has(idx);
+      card.classList.toggle("locked", locked);
+      card.classList.toggle("cleared", cleared);
+      card.disabled = locked;
+
+      let badge = card.querySelector(".level-status");
+      if (!badge) {
+        badge = document.createElement("span");
+        badge.className = "level-status";
+        card.appendChild(badge);
+      }
+      badge.textContent = locked ? "LOCKED" : cleared ? "CLEARED • REPLAY" : "UNLOCKED";
+    });
+  }
+
   // --- Input State ---
   const keys = { left: false, right: false, brake: false };
 
@@ -386,6 +433,13 @@
 
   function triggerLevelClear() {
     totalTime += elapsed;
+    clearedLevels.add(levelIndex);
+    if (levelIndex + 1 < LEVELS.length && levelIndex + 1 > unlockedMax) {
+      unlockedMax = levelIndex + 1;
+    }
+    saveProgress();
+    updateLevelSelectUI();
+
     if (levelIndex >= LEVELS.length - 1) {
       gameState = STATE.VICTORY;
       victoryStats.textContent = `All ${LEVELS.length} volcanic switchbacks cleared in ${totalTime.toFixed(1)}s!`;
@@ -1305,7 +1359,10 @@
     if (soundEnabled) playTone(440, 0.08, "triangle", 0.06);
   });
 
-  levelSelectBtn.addEventListener("click", () => showOverlay("LEVEL_SELECT"));
+  levelSelectBtn.addEventListener("click", () => {
+    updateLevelSelectUI();
+    showOverlay("LEVEL_SELECT");
+  });
   howToPlayBtn.addEventListener("click", () => showOverlay("HOW_TO_PLAY"));
   creditsBtn.addEventListener("click", () => showOverlay("CREDITS"));
   levelBackBtn.addEventListener("click", () => showOverlay(STATE.MENU));
@@ -1315,12 +1372,15 @@
   levelCards.forEach((card) => {
     card.addEventListener("click", () => {
       const idx = parseInt(card.dataset.level, 10) || 0;
+      if (idx > unlockedMax) return;
       totalTime = 0;
       loadLevel(idx);
       playTone(320, 0.14, "triangle", 0.08, 480);
     });
   });
 
+  loadProgress();
+  updateLevelSelectUI();
   syncSoundUI();
 
   // Boot initial preview behind menu

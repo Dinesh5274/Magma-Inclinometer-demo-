@@ -396,6 +396,36 @@ kbd {
   box-shadow: 0 0 14px rgba(255, 122, 30, 0.35);
 }
 
+.level-card.locked {
+  opacity: 0.5;
+  cursor: not-allowed;
+  border-color: #3a2e2a;
+  background: rgba(16, 12, 11, 0.85);
+}
+
+.level-card.locked:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: #3a2e2a;
+  background: rgba(16, 12, 11, 0.85);
+}
+
+.level-status {
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  margin-top: 2px;
+  color: var(--safe-teal);
+}
+
+.level-card.locked .level-status {
+  color: var(--text-muted);
+}
+
+.level-card.cleared .level-status {
+  color: var(--magma-amber);
+}
+
 .level-num {
   font-size: 0.72rem;
   font-weight: 800;
