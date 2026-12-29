@@ -452,8 +452,12 @@
       dialSlider.value = dialAngle.toFixed(1);
     }
 
-    // 2. Cart movement along switchbacks
-    const speedMult = keys.brake ? 0.22 : 1.0;
+    // 2. Cart movement along switchbacks (must match target angle to advance safely)
+    const preSample = samplePath(distanceAlongPath);
+    targetAngle = preSample.slopeDeg;
+    const isAligned = Math.abs(dialAngle - targetAngle) <= lvl.tolerance;
+    const alignFactor = isAligned ? 1.0 : 0.14;
+    const speedMult = keys.brake ? 0.15 : alignFactor;
     distanceAlongPath += lvl.baseSpeed * speedMult * dt;
     if (distanceAlongPath >= pathTotalLen) {
       distanceAlongPath = pathTotalLen;
@@ -877,6 +881,23 @@
     }
 
     ctx.restore();
+
+    // Angle prompt above cart when player needs to align to advance
+    if (gameState === STATE.PLAYING && Math.abs(dialAngle - targetAngle) > LEVELS[levelIndex].tolerance) {
+      ctx.save();
+      ctx.fillStyle = "rgba(18, 12, 10, 0.85)";
+      ctx.strokeStyle = "#ffae34";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(pos.x - 56, pos.y - 68, 112, 22, 6);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#ffe08a";
+      ctx.font = "700 10px 'Segoe UI', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`ALIGN ${Math.round(targetAngle)}°`, pos.x, pos.y - 53);
+      ctx.restore();
+    }
 
     // Falling cargo animation into the lava river below
     if (cargoFall) {
