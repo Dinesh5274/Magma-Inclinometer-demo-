@@ -74,20 +74,19 @@
   // --- Level Definitions (switchback waypoints in canvas space) ---
   const LEVELS = [
     {
-      name: "Basalt Shelf",
-      baseSpeed: 54,
-      tolerance: 10, // degrees of forgiveness before instability builds
-      fogDensity: 0.25,
+      name: "Basalt Training Chamber",
+      baseSpeed: 48,
+      tolerance: 13, // forgiving training tolerance
+      fogDensity: 0.14,
       points: [
-        { x: 320, y: 145 },
-        { x: 640, y: 215 },
-        { x: 960, y: 175 },
-        { x: 890, y: 315 },
-        { x: 520, y: 385 },
-        { x: 980, y: 500 }
+        { x: 325, y: 155 },
+        { x: 650, y: 210 },
+        { x: 935, y: 265 },
+        { x: 520, y: 390 },
+        { x: 965, y: 495 }
       ],
       vents: [
-        { x: 560, y: 590, targetX: 560, targetY: 360, cycle: 5.5, offset: 0.0, strength: 14 }
+        { x: 740, y: 590, targetX: 740, targetY: 420, cycle: 6.5, offset: 0.0, strength: 10 }
       ]
     },
     {
@@ -1123,6 +1122,32 @@
     }
   }
 
+  function drawTutorialBanner() {
+    if (levelIndex !== 0 || gameState !== STATE.PLAYING) return;
+    const progress = pathTotalLen > 0 ? distanceAlongPath / pathTotalLen : 0;
+    let stepText = "STEP 1: Use A/D, Arrow keys, or drag the dial to match the teal TARGET zone.";
+    if (progress > 0.32 && progress <= 0.68) {
+      stepText = "STEP 2: Keep the hanging plumb-bob steady as the switchback slope changes.";
+    } else if (progress > 0.68) {
+      stepText = "STEP 3: Hold SPACE to brake near vents and deliver the cargo to the beacon!";
+    }
+
+    ctx.save();
+    ctx.fillStyle = "rgba(18, 12, 10, 0.88)";
+    ctx.strokeStyle = "rgba(69, 209, 182, 0.65)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(330, 18, 740, 34, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#f4ece6";
+    ctx.font = "700 12px 'Segoe UI', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(stepText, 700, 40);
+    ctx.restore();
+  }
+
   function render() {
     ctx.save();
     if (tremor > 0.2) {
@@ -1135,6 +1160,7 @@
     drawCart();
     drawFog();
     drawInclinometer();
+    drawTutorialBanner();
 
     ctx.restore();
   }
