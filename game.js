@@ -876,22 +876,30 @@
     ctx.save();
     ctx.translate(x, y);
 
-    // Basalt housing
+    // Rotating basalt housing & degree ring
+    ctx.save();
+    ctx.rotate((dialAngle * Math.PI) / 180);
+
     ctx.fillStyle = "rgba(22, 16, 14, 0.92)";
-    ctx.strokeStyle = "#5a4238";
+    ctx.strokeStyle = Math.abs(platformTilt) > LEVELS[levelIndex].tolerance ? "#e03a28" : "#ff8c3a";
     ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.arc(0, 0, r + 14, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    // Title label
-    ctx.fillStyle = "#b39f92";
-    ctx.font = "700 11px 'Segoe UI', sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("BASALT INCLINOMETER", 0, -r + 22);
+    // Carved basalt rim notches so rotation is visually obvious
+    ctx.strokeStyle = "rgba(255, 174, 52, 0.35)";
+    ctx.lineWidth = 3;
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * (r + 5), Math.sin(a) * (r + 5));
+      ctx.lineTo(Math.cos(a) * (r + 14), Math.sin(a) * (r + 14));
+      ctx.stroke();
+    }
 
-    // Degree arc ticks (-35 to +35)
+    // Degree arc ticks (-35 to +35) rotating with the housing
     for (let deg = -35; deg <= 35; deg += 5) {
       const a = ((deg + 90) * Math.PI) / 180;
       const major = deg % 15 === 0;
@@ -904,6 +912,17 @@
       ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2);
       ctx.stroke();
     }
+
+    ctx.restore();
+
+    // Title label
+    ctx.fillStyle = "#b39f92";
+    ctx.font = "700 10px 'Segoe UI', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("BASALT INCLINOMETER", 0, -r + 22);
+    ctx.fillStyle = "#ffae34";
+    ctx.font = "700 11px 'Segoe UI', sans-serif";
+    ctx.fillText(`CUR ${Math.round(dialAngle)}°  |  TGT ${Math.round(targetAngle)}°`, 0, -r + 38);
 
     // Target safe zone arc
     const tol = LEVELS[levelIndex].tolerance;
@@ -1064,6 +1083,42 @@
   dialSlider.addEventListener("input", () => {
     dialAngle = clamp(parseFloat(dialSlider.value) || 0, -MAX_DIAL_ANGLE, MAX_DIAL_ANGLE);
   });
+
+  // Direct mouse / touch drag control on the canvas basalt inclinometer
+  let draggingDial = false;
+  function updateDialFromPointer(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = W / rect.width;
+    const scaleY = H / rect.height;
+    const cx = (clientX - rect.left) * scaleX;
+    const cy = (clientY - rect.top) * scaleY;
+    const dx = cx - DIAL_PANEL.x;
+    const dy = cy - DIAL_PANEL.y;
+    const deg = (Math.atan2(dy, dx) * 180) / Math.PI - 90;
+    dialAngle = clamp(deg, -MAX_DIAL_ANGLE, MAX_DIAL_ANGLE);
+    dialSlider.value = dialAngle.toFixed(1);
+  }
+
+  canvas.addEventListener("pointerdown", (e) => {
+    if (gameState !== STATE.PLAYING) return;
+    const rect = canvas.getBoundingClientRect();
+    const cx = (e.clientX - rect.left) * (W / rect.width);
+    const cy = (e.clientY - rect.top) * (H / rect.height);
+    if (Math.hypot(cx - DIAL_PANEL.x, cy - DIAL_PANEL.y) <= DIAL_PANEL.r + 36) {
+      draggingDial = true;
+      canvas.setPointerCapture(e.pointerId);
+      updateDialFromPointer(e.clientX, e.clientY);
+    }
+  });
+
+  canvas.addEventListener("pointermove", (e) => {
+    if (draggingDial && gameState === STATE.PLAYING) {
+      updateDialFromPointer(e.clientX, e.clientY);
+    }
+  });
+
+  canvas.addEventListener("pointerup", () => { draggingDial = false; });
+  canvas.addEventListener("pointercancel", () => { draggingDial = false; });
 
   startBtn.addEventListener("click", () => {
     totalTime = 0;
