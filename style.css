@@ -254,6 +254,119 @@ kbd {
   transform: translateY(1px);
 }
 
+.menu-panel {
+  max-width: 540px;
+  border: 1px solid rgba(255, 130, 42, 0.55);
+  box-shadow: 0 0 36px rgba(255, 107, 26, 0.22), 0 18px 46px rgba(0, 0, 0, 0.8);
+}
+
+.menu-title {
+  font-size: clamp(1.9rem, 4vw, 2.55rem) !important;
+  letter-spacing: 0.1em !important;
+  font-weight: 900;
+  color: #fff3e6;
+  text-shadow: 0 0 18px rgba(255, 118, 28, 0.55);
+  margin-bottom: 8px !important;
+}
+
+.menu-subtitle {
+  font-size: 0.98rem;
+  letter-spacing: 0.05em;
+  color: var(--magma-amber);
+  margin-bottom: 22px;
+}
+
+.menu-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.menu-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.menu-btn {
+  width: 100%;
+}
+
+.secondary-btn {
+  border: 1px solid rgba(255, 138, 56, 0.55);
+  border-radius: 10px;
+  padding: 11px 20px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  color: var(--text-main);
+  background: rgba(34, 24, 20, 0.88);
+  cursor: pointer;
+  transition: transform 0.14s, border-color 0.16s, box-shadow 0.16s, background 0.16s;
+}
+
+.secondary-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--magma-amber);
+  background: rgba(62, 36, 24, 0.95);
+  box-shadow: 0 0 16px rgba(255, 122, 30, 0.4);
+}
+
+.secondary-btn:active {
+  transform: translateY(1px);
+}
+
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.level-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 138, 56, 0.45);
+  background: rgba(20, 14, 12, 0.9);
+  color: var(--text-main);
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.14s, border-color 0.16s, box-shadow 0.16s, background 0.16s;
+}
+
+.level-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--magma-amber);
+  background: rgba(54, 30, 20, 0.95);
+  box-shadow: 0 0 14px rgba(255, 122, 30, 0.35);
+}
+
+.level-num {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--magma-amber);
+  letter-spacing: 0.12em;
+}
+
+.level-name {
+  font-size: 0.94rem;
+  font-weight: 700;
+}
+
+.level-meta {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.small-note {
+  font-size: 0.82rem;
+  margin-top: -6px;
+}
+
 .control-dock {
   display: flex;
   align-items: center;

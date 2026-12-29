@@ -43,16 +43,66 @@
     <main class="canvas-stage">
       <canvas id="gameCanvas" width="1120" height="620" aria-label="Magma Inclinometer game canvas"></canvas>
 
-      <!-- Start Overlay -->
+      <!-- Start Overlay / Main Menu -->
       <section id="menuOverlay" class="overlay visible" aria-live="polite">
-        <div class="panel">
+        <div class="panel menu-panel">
           <p class="eyebrow">BASALT-CRUST MECHANISM</p>
-          <h2>MAGMA INCLINOMETER</h2>
+          <h2 class="menu-title">MAGMA INCLINOMETER</h2>
+          <p class="menu-subtitle">Balance the crust. Survive the Magma.</p>
+
+          <div class="menu-actions">
+            <button id="startBtn" class="primary-btn menu-btn" type="button">PLAY GAME</button>
+            <button id="levelSelectBtn" class="secondary-btn menu-btn" type="button">LEVEL SELECTION</button>
+            <button id="howToPlayBtn" class="secondary-btn menu-btn" type="button">HOW TO PLAY</button>
+            <div class="menu-row">
+              <button id="menuSoundBtn" class="secondary-btn menu-btn" type="button">SOUND: ON</button>
+              <button id="creditsBtn" class="secondary-btn menu-btn" type="button">CREDITS</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level Selection Overlay -->
+      <section id="levelOverlay" class="overlay" aria-live="polite">
+        <div class="panel">
+          <p class="eyebrow">VOLCANIC SECTORS</p>
+          <h2>LEVEL SELECTION</h2>
+          <p class="desc">Choose a lava tube sector to begin your descent.</p>
+          <div class="level-grid" id="levelGrid">
+            <button class="level-card" type="button" data-level="0">
+              <span class="level-num">01</span>
+              <span class="level-name">Basalt Shelf</span>
+              <span class="level-meta">Easy &bull; 1 Vent</span>
+            </button>
+            <button class="level-card" type="button" data-level="1">
+              <span class="level-num">02</span>
+              <span class="level-name">Cinder Switchbacks</span>
+              <span class="level-meta">Medium &bull; 2 Vents</span>
+            </button>
+            <button class="level-card" type="button" data-level="2">
+              <span class="level-num">03</span>
+              <span class="level-name">Obsidian Gorge</span>
+              <span class="level-meta">Hard &bull; 3 Vents</span>
+            </button>
+            <button class="level-card" type="button" data-level="3">
+              <span class="level-num">04</span>
+              <span class="level-name">Pyroclast Core</span>
+              <span class="level-meta">Extreme &bull; Dense Fog</span>
+            </button>
+          </div>
+          <button id="levelBackBtn" class="secondary-btn" type="button">BACK TO MENU</button>
+        </div>
+      </section>
+
+      <!-- How To Play Overlay -->
+      <section id="howToPlayOverlay" class="overlay" aria-live="polite">
+        <div class="panel">
+          <p class="eyebrow">FIELD MANUAL</p>
+          <h2>HOW TO PLAY</h2>
           <p class="desc">
-            Guide a loaded magma-cart across steep volcanic switchbacks.
-            Adjust the basalt-crust inclinometer to match the target slope angle,
-            keep the hanging plumb-bob balanced, and survive erupting lava vents
-            and drifting ash fog.
+            Keep the hanging plumb-bob centered in the teal target zone as your
+            loaded cart crosses steep volcanic switchbacks. If the platform tilts
+            too far, the cargo slides into the magma below.
           </p>
           <div class="controls-grid">
             <div><kbd>A</kbd> / <kbd>&larr;</kbd> <span>Tilt Left</span></div>
@@ -60,7 +110,25 @@
             <div><kbd>W</kbd> / <kbd>Space</kbd> <span>Brake / Hold</span></div>
             <div><kbd>R</kbd> <span>Restart Sector</span></div>
           </div>
-          <button id="startBtn" class="primary-btn" type="button">BEGIN DESCENT</button>
+          <p class="desc small-note">
+            Watch for glowing vent telegraphs—brake before eruptions to minimize tremors.
+          </p>
+          <button id="howBackBtn" class="secondary-btn" type="button">BACK TO MENU</button>
+        </div>
+      </section>
+
+      <!-- Credits Overlay -->
+      <section id="creditsOverlay" class="overlay" aria-live="polite">
+        <div class="panel">
+          <p class="eyebrow">EXPEDITION TEAM</p>
+          <h2>CREDITS</h2>
+          <p class="desc">
+            <strong>Magma Inclinometer</strong><br />
+            Built with HTML5 Canvas, CSS3, and Vanilla JavaScript.<br /><br />
+            Audio synthesized live via the Web Audio API.<br />
+            Volcanic visuals rendered procedurally in real time.
+          </p>
+          <button id="creditsBackBtn" class="secondary-btn" type="button">BACK TO MENU</button>
         </div>
       </section>
 

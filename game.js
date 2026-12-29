@@ -11,9 +11,21 @@
   const hudStability = document.getElementById("hudStability");
 
   const menuOverlay = document.getElementById("menuOverlay");
+  const levelOverlay = document.getElementById("levelOverlay");
+  const howToPlayOverlay = document.getElementById("howToPlayOverlay");
+  const creditsOverlay = document.getElementById("creditsOverlay");
   const clearOverlay = document.getElementById("clearOverlay");
   const gameOverOverlay = document.getElementById("gameOverOverlay");
   const victoryOverlay = document.getElementById("victoryOverlay");
+
+  const levelSelectBtn = document.getElementById("levelSelectBtn");
+  const howToPlayBtn = document.getElementById("howToPlayBtn");
+  const menuSoundBtn = document.getElementById("menuSoundBtn");
+  const creditsBtn = document.getElementById("creditsBtn");
+  const levelBackBtn = document.getElementById("levelBackBtn");
+  const howBackBtn = document.getElementById("howBackBtn");
+  const creditsBackBtn = document.getElementById("creditsBackBtn");
+  const levelCards = document.querySelectorAll(".level-card");
 
   const clearTitle = document.getElementById("clearTitle");
   const clearStats = document.getElementById("clearStats");
@@ -257,9 +269,19 @@
 
   function showOverlay(which) {
     menuOverlay.classList.toggle("visible", which === STATE.MENU);
+    levelOverlay.classList.toggle("visible", which === "LEVEL_SELECT");
+    howToPlayOverlay.classList.toggle("visible", which === "HOW_TO_PLAY");
+    creditsOverlay.classList.toggle("visible", which === "CREDITS");
     clearOverlay.classList.toggle("visible", which === STATE.LEVEL_CLEAR);
     gameOverOverlay.classList.toggle("visible", which === STATE.GAME_OVER);
     victoryOverlay.classList.toggle("visible", which === STATE.VICTORY);
+  }
+
+  function syncSoundUI() {
+    soundToggle.innerHTML = soundEnabled ? "&#128266;" : "&#128263;";
+    if (menuSoundBtn) {
+      menuSoundBtn.textContent = soundEnabled ? "SOUND: ON" : "SOUND: OFF";
+    }
   }
 
   function loadLevel(idx, keepState = false) {
@@ -1019,8 +1041,33 @@
 
   soundToggle.addEventListener("click", () => {
     soundEnabled = !soundEnabled;
-    soundToggle.innerHTML = soundEnabled ? "&#128266;" : "&#128263;";
+    syncSoundUI();
+    if (soundEnabled) playTone(440, 0.08, "triangle", 0.06);
   });
+
+  menuSoundBtn.addEventListener("click", () => {
+    soundEnabled = !soundEnabled;
+    syncSoundUI();
+    if (soundEnabled) playTone(440, 0.08, "triangle", 0.06);
+  });
+
+  levelSelectBtn.addEventListener("click", () => showOverlay("LEVEL_SELECT"));
+  howToPlayBtn.addEventListener("click", () => showOverlay("HOW_TO_PLAY"));
+  creditsBtn.addEventListener("click", () => showOverlay("CREDITS"));
+  levelBackBtn.addEventListener("click", () => showOverlay(STATE.MENU));
+  howBackBtn.addEventListener("click", () => showOverlay(STATE.MENU));
+  creditsBackBtn.addEventListener("click", () => showOverlay(STATE.MENU));
+
+  levelCards.forEach((card) => {
+    card.addEventListener("click", () => {
+      const idx = parseInt(card.dataset.level, 10) || 0;
+      totalTime = 0;
+      loadLevel(idx);
+      playTone(320, 0.14, "triangle", 0.08, 480);
+    });
+  });
+
+  syncSoundUI();
 
   // Boot initial preview behind menu
   loadLevel(0, true);
