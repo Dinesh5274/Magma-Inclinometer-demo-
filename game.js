@@ -321,6 +321,14 @@
     updateHUD();
   }
 
+  function getCurrentFogVisibility() {
+    const lvl = LEVELS[levelIndex];
+    // Fog slowly rolls in and out during play
+    const wave = 0.5 + 0.5 * Math.sin(elapsed * 0.45 + levelIndex);
+    const dynamicDensity = clamp(lvl.fogDensity * (0.65 + wave * 0.65), 0.1, 0.85);
+    return clamp(1 - dynamicDensity * 0.72, 0.25, 1);
+  }
+
   function updateHUD() {
     const lvl = LEVELS[levelIndex];
     const err = Math.abs(dialAngle - targetAngle);
@@ -353,7 +361,7 @@
       hudCargo.classList.add("cargo-safe");
     }
 
-    const visPct = Math.round((1 - lvl.fogDensity * 0.65) * 100);
+    const visPct = Math.round(getCurrentFogVisibility() * 100);
     hudFog.textContent = `${visPct}%`;
     hudFogBar.style.width = `${visPct}%`;
 
@@ -1082,9 +1090,11 @@
   }
 
   function drawFog() {
+    const vis = getCurrentFogVisibility();
+    const boost = 1.45 - vis * 0.75;
     for (const f of fogClouds) {
       const g = ctx.createRadialGradient(f.x, f.y, 10, f.x, f.y, f.rx);
-      g.addColorStop(0, `rgba(180, 155, 140, ${f.alpha})`);
+      g.addColorStop(0, `rgba(180, 155, 140, ${Math.min(0.65, f.alpha * boost)})`);
       g.addColorStop(1, "rgba(180, 155, 140, 0)");
       ctx.fillStyle = g;
       ctx.beginPath();
