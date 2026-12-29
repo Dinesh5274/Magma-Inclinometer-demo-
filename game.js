@@ -362,6 +362,13 @@
     tremor = 0;
     elapsed = 0;
     cargoFall = null;
+    ventBursts = [];
+    keys.left = false;
+    keys.right = false;
+    keys.brake = false;
+    brakeBtn.classList.remove("active");
+    tiltLeftBtn.classList.remove("active");
+    tiltRightBtn.classList.remove("active");
     dialSlider.value = dialAngle.toFixed(1);
     seedAtmosphere(lvl.fogDensity);
     if (!keepState) {
@@ -1252,6 +1259,9 @@
     }
     if ((e.key === "r" || e.key === "R") && gameState !== STATE.MENU) {
       loadLevel(levelIndex);
+    }
+    if ((e.key === "p" || e.key === "P" || e.key === "Escape") && (gameState === STATE.PLAYING || gameState === "PAUSED")) {
+      togglePause();
     }
   });
 
