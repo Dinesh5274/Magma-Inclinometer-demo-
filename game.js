@@ -463,17 +463,87 @@
 
   // --- Rendering ---
   function drawBackground() {
+    // Deep volcanic cavern sky/interior gradient
     const grad = ctx.createLinearGradient(0, 0, 0, H);
-    grad.addColorStop(0, "#140e0c");
-    grad.addColorStop(0.65, "#1f1410");
-    grad.addColorStop(1, "#3d160a");
+    grad.addColorStop(0, "#090607");
+    grad.addColorStop(0.28, "#140d0c");
+    grad.addColorStop(0.62, "#21120e");
+    grad.addColorStop(0.88, "#3a160b");
+    grad.addColorStop(1, "#5c1d09");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
+
+    // Warm subterranean magma glow radiating from the lower chamber
+    const glow = ctx.createRadialGradient(W * 0.56, H + 40, 60, W * 0.56, H - 60, 560);
+    glow.addColorStop(0, "rgba(255, 118, 28, 0.34)");
+    glow.addColorStop(0.5, "rgba(180, 48, 16, 0.14)");
+    glow.addColorStop(1, "rgba(20, 8, 6, 0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+
+    // Distant volcanic cave wall silhouettes (depth layer 1)
+    ctx.fillStyle = "#160e0d";
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, 210);
+    ctx.quadraticCurveTo(180, 120, 360, 195);
+    ctx.quadraticCurveTo(560, 265, 760, 170);
+    ctx.quadraticCurveTo(960, 85, W, 190);
+    ctx.lineTo(W, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    // Jagged basalt cave ceiling with hanging stalactites
+    const stalactites = [
+      [35, 62], [82, 42], [130, 84], [195, 48], [260, 96], [330, 54],
+      [410, 78], [485, 44], [555, 92], [635, 58], [710, 102], [790, 52],
+      [865, 86], [935, 46], [1005, 88], [1075, 58]
+    ];
+    ctx.fillStyle = "#0e0908";
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(W, 0);
+    ctx.lineTo(W, 38);
+    for (let i = stalactites.length - 1; i >= 0; i--) {
+      const [sx, sy] = stalactites[i];
+      ctx.lineTo(sx + 24, 24);
+      ctx.lineTo(sx, sy);
+      ctx.lineTo(sx - 24, 24);
+    }
+    ctx.lineTo(0, 36);
+    ctx.closePath();
+    ctx.fill();
+
+    // Faint magma rim-light along stalactite tips
+    ctx.strokeStyle = "rgba(255, 110, 36, 0.22)";
+    ctx.lineWidth = 1.5;
+    for (const [sx, sy] of stalactites) {
+      ctx.beginPath();
+      ctx.moveTo(sx - 12, 34);
+      ctx.lineTo(sx, sy);
+      ctx.lineTo(sx + 12, 34);
+      ctx.stroke();
+    }
+
+    // Glowing magma fissures along the dark rock walls
+    ctx.strokeStyle = "rgba(255, 105, 28, 0.26)";
+    ctx.lineWidth = 2;
+    const fissures = [
+      [[88, 300], [116, 355], [98, 420], [128, 485]],
+      [[1020, 250], [992, 315], [1032, 380], [1002, 460]],
+      [[310, 460], [342, 505], [325, 555]]
+    ];
+    for (const f of fissures) {
+      ctx.beginPath();
+      ctx.moveTo(f[0][0], f[0][1]);
+      for (let i = 1; i < f.length; i++) ctx.lineTo(f[i][0], f[i][1]);
+      ctx.stroke();
+    }
 
     // Subtle basalt rock strata lines
     ctx.strokeStyle = "rgba(255, 160, 90, 0.045)";
     ctx.lineWidth = 2;
-    for (let y = 70; y < H; y += 78) {
+    for (let y = 95; y < H - 40; y += 82) {
       ctx.beginPath();
       ctx.moveTo(0, y);
       for (let x = 0; x <= W; x += 140) {
@@ -485,9 +555,9 @@
     // Molten lava river at bottom
     const lavaY = H - 28;
     const lavaGrad = ctx.createLinearGradient(0, lavaY - 12, 0, H);
-    lavaGrad.addColorStop(0, "#ff9e2c");
-    lavaGrad.addColorStop(0.45, "#ff5514");
-    lavaGrad.addColorStop(1, "#9b1c0c");
+    lavaGrad.addColorStop(0, "#ffbe44");
+    lavaGrad.addColorStop(0.4, "#ff5c16");
+    lavaGrad.addColorStop(1, "#8f190a");
     ctx.fillStyle = lavaGrad;
     ctx.beginPath();
     ctx.moveTo(0, H);
