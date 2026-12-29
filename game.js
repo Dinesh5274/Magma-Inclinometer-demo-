@@ -527,6 +527,26 @@
       stability = Math.min(100, stability + 9 * dt);
     }
 
+    // 6. Collision detection: cart vs lava river
+    const lavaSurfaceY = H - 30;
+    if (pos.y >= lavaSurfaceY) {
+      triggerGameOver("The mining cart plunged directly into the molten lava.");
+      return;
+    }
+
+    // 7. Collision detection: cart vs active erupting volcanic vents
+    for (const v of lvl.vents) {
+      const st = getVentStatus(v, elapsed);
+      if (st.mode === "erupt" && st.intensity > 0.35) {
+        const ventHalfW = 14 + st.intensity * 14;
+        const inVentX = Math.abs(pos.x - v.x) < ventHalfW + 22;
+        const inVentY = pos.y >= v.targetY - 30 && pos.y <= lavaSurfaceY;
+        if (inVentX && inVentY) {
+          stability = Math.max(0, stability - 18 * st.intensity * dt);
+        }
+      }
+    }
+
     if (Math.abs(cargoSlide) >= MAX_CARGO_SLIDE || stability <= 0) {
       cargoSlide = clamp(cargoSlide, -MAX_CARGO_SLIDE, MAX_CARGO_SLIDE);
       triggerGameOver(
