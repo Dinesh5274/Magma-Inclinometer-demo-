@@ -151,7 +151,13 @@
           <p class="eyebrow success">SECTOR CLEARED</p>
           <h2 id="clearTitle">Lava Tube Traversed</h2>
           <p class="desc" id="clearStats">Cargo delivered intact.</p>
-          <button id="nextBtn" class="primary-btn" type="button">NEXT SECTOR</button>
+          <div class="menu-actions">
+            <button id="nextBtn" class="primary-btn menu-btn" type="button">CONTINUE</button>
+            <div class="menu-row">
+              <button id="clearRetryBtn" class="secondary-btn menu-btn" type="button">RETRY</button>
+              <button id="clearMenuBtn" class="secondary-btn menu-btn" type="button">MAIN MENU</button>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -161,7 +167,10 @@
           <p class="eyebrow danger">CARGO LOST</p>
           <h2>Platform Over-Tilted</h2>
           <p class="desc" id="failReason">The payload slid into the magma chamber.</p>
-          <button id="retryBtn" class="primary-btn" type="button">RETRY SECTOR</button>
+          <div class="menu-actions">
+            <button id="retryBtn" class="primary-btn menu-btn" type="button">RETRY SECTOR</button>
+            <button id="failMenuBtn" class="secondary-btn menu-btn" type="button">MAIN MENU</button>
+          </div>
         </div>
       </section>
 

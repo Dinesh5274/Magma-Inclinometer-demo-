@@ -45,7 +45,10 @@
 
   const startBtn = document.getElementById("startBtn");
   const nextBtn = document.getElementById("nextBtn");
+  const clearRetryBtn = document.getElementById("clearRetryBtn");
+  const clearMenuBtn = document.getElementById("clearMenuBtn");
   const retryBtn = document.getElementById("retryBtn");
+  const failMenuBtn = document.getElementById("failMenuBtn");
   const playAgainBtn = document.getElementById("playAgainBtn");
   const restartBtn = document.getElementById("restartBtn");
   const soundToggle = document.getElementById("soundToggle");
@@ -415,6 +418,12 @@
     hudTimer.textContent = `${elapsed.toFixed(1)}s`;
   }
 
+  function computeScore() {
+    const stabPoints = Math.round(stability * 10);
+    const timeBonus = Math.max(0, Math.round(600 - elapsed * 12));
+    return stabPoints + timeBonus + (levelIndex + 1) * 150;
+  }
+
   function triggerGameOver(reason) {
     if (gameState !== STATE.PLAYING) return;
     gameState = STATE.GAME_OVER;
@@ -426,13 +435,15 @@
       vy: -40,
       rot: 0
     };
-    failReason.textContent = reason;
+    const score = Math.round((distanceAlongPath / (pathTotalLen || 1)) * 500);
+    failReason.textContent = `${reason} • Time: ${elapsed.toFixed(1)}s • Score: ${score}`;
     showOverlay(STATE.GAME_OVER);
     playTone(170, 0.45, "sawtooth", 0.12, 48);
   }
 
   function triggerLevelClear() {
     totalTime += elapsed;
+    const score = computeScore();
     clearedLevels.add(levelIndex);
     if (levelIndex + 1 < LEVELS.length && levelIndex + 1 > unlockedMax) {
       unlockedMax = levelIndex + 1;
@@ -442,7 +453,7 @@
 
     if (levelIndex >= LEVELS.length - 1) {
       gameState = STATE.VICTORY;
-      victoryStats.textContent = `All ${LEVELS.length} volcanic switchbacks cleared in ${totalTime.toFixed(1)}s!`;
+      victoryStats.textContent = `All ${LEVELS.length} volcanic switchbacks cleared in ${totalTime.toFixed(1)}s! • Final Score: ${score}`;
       showOverlay(STATE.VICTORY);
       playTone(523, 0.18, "triangle", 0.1);
       setTimeout(() => playTone(659, 0.18, "triangle", 0.1), 150);
@@ -450,7 +461,7 @@
     } else {
       gameState = STATE.LEVEL_CLEAR;
       clearTitle.textContent = `${LEVELS[levelIndex].name} Cleared`;
-      clearStats.textContent = `Time: ${elapsed.toFixed(1)}s • Stability remaining: ${Math.round(stability)}%`;
+      clearStats.textContent = `Time: ${elapsed.toFixed(1)}s • Score: ${score} • Stability: ${Math.round(stability)}%`;
       showOverlay(STATE.LEVEL_CLEAR);
       playTone(440, 0.15, "triangle", 0.09);
       setTimeout(() => playTone(660, 0.25, "triangle", 0.09), 140);
@@ -1319,7 +1330,18 @@
   });
 
   nextBtn.addEventListener("click", () => loadLevel(levelIndex + 1));
+  clearRetryBtn.addEventListener("click", () => loadLevel(levelIndex));
+  clearMenuBtn.addEventListener("click", () => {
+    gameState = STATE.MENU;
+    loadLevel(0, true);
+    showOverlay(STATE.MENU);
+  });
   retryBtn.addEventListener("click", () => loadLevel(levelIndex));
+  failMenuBtn.addEventListener("click", () => {
+    gameState = STATE.MENU;
+    loadLevel(0, true);
+    showOverlay(STATE.MENU);
+  });
   playAgainBtn.addEventListener("click", () => {
     totalTime = 0;
     loadLevel(0);
