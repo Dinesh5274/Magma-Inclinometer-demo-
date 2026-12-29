@@ -155,15 +155,50 @@
   // --- Audio (Web Audio API) ---
   let audioCtx = null;
   let soundEnabled = true;
+  let ambienceGain = null;
+  let lastClickTime = 0;
+  let lastBubbleTime = 0;
+  let lastEruptSound = 0;
 
-  function playTone(freq, duration, type = "triangle", gainPeak = 0.08, endFreq = null) {
-    if (!soundEnabled) return;
+  function ensureAudio() {
     if (!audioCtx) {
       const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
+      if (!AC) return false;
       audioCtx = new AC();
     }
     if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    if (!ambienceGain) {
+      // Jungle-free deep volcanic cavern ambience (low filtered rumble)
+      const osc = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
+      const filter = audioCtx.createBiquadFilter();
+      ambienceGain = audioCtx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.value = 42;
+      osc2.type = "triangle";
+      osc2.frequency.value = 58;
+      filter.type = "lowpass";
+      filter.frequency.value = 110;
+      ambienceGain.gain.value = soundEnabled ? 0.03 : 0.0;
+      osc.connect(filter);
+      osc2.connect(filter);
+      filter.connect(ambienceGain);
+      ambienceGain.connect(audioCtx.destination);
+      osc.start();
+      osc2.start();
+    }
+    return true;
+  }
+
+  function updateAmbience() {
+    if (ambienceGain && audioCtx) {
+      ambienceGain.gain.setTargetAtTime(soundEnabled ? 0.03 : 0.0, audioCtx.currentTime, 0.12);
+    }
+  }
+
+  function playTone(freq, duration, type = "triangle", gainPeak = 0.08, endFreq = null) {
+    if (!soundEnabled) return;
+    if (!ensureAudio()) return;
 
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
@@ -344,6 +379,7 @@
     if (menuSoundBtn) {
       menuSoundBtn.textContent = soundEnabled ? "SOUND: ON" : "SOUND: OFF";
     }
+    updateAmbience();
   }
 
   function loadLevel(idx, keepState = false) {
@@ -530,6 +566,18 @@
     dialAngle = clamp(dialAngle, -MAX_DIAL_ANGLE, MAX_DIAL_ANGLE);
     if (keys.left || keys.right) {
       dialSlider.value = dialAngle.toFixed(1);
+      if (elapsed - lastClickTime > 0.14) {
+        playTone(190, 0.03, "square", 0.025, 130);
+        lastClickTime = elapsed;
+      }
+    }
+
+    // Subtle lava bubbling ambience pops
+    if (elapsed - lastBubbleTime > 1.8) {
+      if (Math.random() < 0.35) {
+        playTone(95 + Math.random() * 60, 0.09, "sine", 0.025, 175 + Math.random() * 80);
+      }
+      lastBubbleTime = elapsed;
     }
 
     // 2. Cart movement along switchbacks (must match target angle to advance safely)
@@ -553,6 +601,10 @@
     for (const v of lvl.vents) {
       const st = getVentStatus(v, elapsed);
       if (st.mode === "erupt") {
+        if (elapsed - lastEruptSound > 0.9) {
+          playTone(72, 0.28, "sawtooth", 0.045, 42);
+          lastEruptSound = elapsed;
+        }
         // Spawn lava droplets
         if (Math.random() < 0.75) {
           ventBursts.push({
