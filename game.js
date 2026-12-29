@@ -481,7 +481,7 @@
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, W, H);
 
-    // Distant volcanic cave wall silhouettes (depth layer 1)
+    // Distant volcanic cave wall silhouettes & underground lava tube arches
     ctx.fillStyle = "#160e0d";
     ctx.beginPath();
     ctx.moveTo(0, 0);
@@ -492,6 +492,43 @@
     ctx.lineTo(W, 0);
     ctx.closePath();
     ctx.fill();
+
+    // Recessed lava tube tunnel arches in the midground
+    const tubes = [
+      { x: 430, y: 270, rx: 110, ry: 75 },
+      { x: 870, y: 250, rx: 125, ry: 85 }
+    ];
+    for (const t of tubes) {
+      const tg = ctx.createRadialGradient(t.x, t.y + 15, 12, t.x, t.y, t.rx);
+      tg.addColorStop(0, "rgba(255, 130, 32, 0.22)");
+      tg.addColorStop(0.55, "rgba(70, 26, 14, 0.35)");
+      tg.addColorStop(1, "rgba(15, 9, 8, 0.92)");
+      ctx.fillStyle = tg;
+      ctx.beginPath();
+      ctx.ellipse(t.x, t.y, t.rx, t.ry, 0, Math.PI, 0, false);
+      ctx.lineTo(t.x + t.rx, t.y + 90);
+      ctx.lineTo(t.x - t.rx, t.y + 90);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Detailed columnar basalt rock formations on the cave floor/sides
+    const pillars = [
+      [18, 120, 36], [56, 150, 32], [92, 95, 28],
+      [995, 145, 38], [1036, 190, 34], [1074, 120, 42],
+      [350, 75, 26], [378, 55, 24], [735, 82, 28], [765, 58, 24]
+    ];
+    for (const [px, ph, pw] of pillars) {
+      const py = H - 24 - ph;
+      ctx.fillStyle = "#19110f";
+      ctx.fillRect(px, py, pw, ph + 24);
+      ctx.fillStyle = "#261a17";
+      ctx.fillRect(px, py, pw * 0.38, ph + 24);
+      // Warm rim-light facing the lava
+      ctx.strokeStyle = "rgba(255, 150, 50, 0.28)";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(px, py, pw, ph + 24);
+    }
 
     // Jagged basalt cave ceiling with hanging stalactites
     const stalactites = [
@@ -552,29 +589,43 @@
       ctx.stroke();
     }
 
-    // Molten lava river at bottom
-    const lavaY = H - 28;
-    const lavaGrad = ctx.createLinearGradient(0, lavaY - 12, 0, H);
-    lavaGrad.addColorStop(0, "#ffbe44");
-    lavaGrad.addColorStop(0.4, "#ff5c16");
-    lavaGrad.addColorStop(1, "#8f190a");
+    // Atmospheric orange-yellow lava glow cast onto the cave chamber
+    const lavaY = H - 30;
+    const chamberGlow = ctx.createLinearGradient(0, lavaY - 90, 0, lavaY + 8);
+    chamberGlow.addColorStop(0, "rgba(255, 190, 60, 0)");
+    chamberGlow.addColorStop(1, "rgba(255, 120, 28, 0.28)");
+    ctx.fillStyle = chamberGlow;
+    ctx.fillRect(0, lavaY - 90, W, 98);
+
+    // Molten orange and red lava flowing beneath the basalt platform
+    const lavaGrad = ctx.createLinearGradient(0, lavaY - 10, 0, H);
+    lavaGrad.addColorStop(0, "#ffe066");
+    lavaGrad.addColorStop(0.28, "#ff7b1c");
+    lavaGrad.addColorStop(0.65, "#d92d14");
+    lavaGrad.addColorStop(1, "#6b1106");
     ctx.fillStyle = lavaGrad;
     ctx.beginPath();
     ctx.moveTo(0, H);
-    for (let x = 0; x <= W; x += 28) {
-      const wave = Math.sin(x * 0.025 + elapsed * 2.2) * 5;
+    for (let x = 0; x <= W; x += 24) {
+      const wave = Math.sin(x * 0.025 + elapsed * 2.4) * 5 + Math.cos(x * 0.06 - elapsed * 1.6) * 2;
       ctx.lineTo(x, lavaY + wave);
     }
     ctx.lineTo(W, H);
     ctx.closePath();
     ctx.fill();
 
-    // Floating embers
-    for (const e of embers) {
-      ctx.fillStyle = `rgba(255, 174, 52, ${e.alpha})`;
-      ctx.beginPath();
-      ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
-      ctx.fill();
+    // Floating embers & volcanic ash particles
+    for (let i = 0; i < embers.length; i++) {
+      const e = embers[i];
+      if (i % 3 === 0) {
+        ctx.fillStyle = `rgba(90, 72, 66, ${e.alpha * 0.7})`;
+        ctx.fillRect(e.x, e.y, e.r * 1.4, e.r * 0.8);
+      } else {
+        ctx.fillStyle = `rgba(255, 195, 75, ${e.alpha})`;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
   }
 
@@ -637,6 +688,16 @@
   function drawSwitchbackPath() {
     const pts = LEVELS[levelIndex].points;
     if (pts.length < 2) return;
+
+    // Steep rocky support columns under switchback waypoints
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      ctx.fillStyle = "#1a110f";
+      ctx.fillRect(p.x - 10, p.y + 6, 20, H - p.y - 26);
+      ctx.strokeStyle = "rgba(255, 128, 42, 0.2)";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(p.x - 10, p.y + 6, 20, H - p.y - 26);
+    }
 
     // Basalt ledge shadow
     ctx.strokeStyle = "#110b09";
