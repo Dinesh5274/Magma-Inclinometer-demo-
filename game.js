@@ -489,17 +489,19 @@
       }
     }
 
-    // 4. Platform tilt & hanging plumb-bob physics
+    // 4. Platform tilt & realistic gravity pendulum physics
     const angleError = dialAngle - targetAngle;
     platformTilt = angleError + ventPush * 0.45;
 
-    // Spring-damper plumb-bob driven by platform tilt error
-    const springK = 14.0;
-    const damping = 3.2;
-    const plumbTarget = clamp(platformTilt * 1.15, -42, 42);
-    const accel = (plumbTarget - plumbAngle) * springK - plumbVel * damping;
-    plumbVel += accel * dt;
+    // Real nonlinear pendulum: α = -(g/L)*sin(θ - θ_eq) - friction*ω
+    const gravity = 28.0; // g/L effective angular acceleration factor
+    const pivotFriction = 2.6; // viscous + pivot damping
+    const eqRad = (clamp(platformTilt * 1.15, -45, 45) * Math.PI) / 180;
+    const pRad = (plumbAngle * Math.PI) / 180;
+    const angularAccel = -gravity * Math.sin(pRad - eqRad) - pivotFriction * (plumbVel * Math.PI / 180);
+    plumbVel += (angularAccel * 180 / Math.PI) * dt;
     plumbAngle += plumbVel * dt;
+    plumbAngle = clamp(plumbAngle, -52, 52);
 
     // 5. Cargo slide & stability
     const absError = Math.abs(platformTilt);
@@ -977,10 +979,18 @@
     ctx.arc(0, 0, 5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Bottom readout
+    // Bottom readout + STABLE / UNSTABLE / CRITICAL badge
+    const absTilt = Math.abs(platformTilt);
+    const statusLabel = absTilt <= tol * 0.65 ? "STABLE" : absTilt <= tol ? "UNSTABLE" : "CRITICAL";
+    const statusColor = statusLabel === "STABLE" ? "#45d1b6" : statusLabel === "UNSTABLE" ? "#ffae34" : "#e03a28";
+
     ctx.fillStyle = "#f4ece6";
-    ctx.font = "700 13px 'Segoe UI', sans-serif";
-    ctx.fillText(`ERR ${Math.round(platformTilt)}°`, 0, r + 32);
+    ctx.font = "700 12px 'Segoe UI', sans-serif";
+    ctx.fillText(`ERR ${Math.round(platformTilt)}°  •  ω ${Math.round(plumbVel)}°/s`, 0, r + 30);
+
+    ctx.fillStyle = statusColor;
+    ctx.font = "800 11px 'Segoe UI', sans-serif";
+    ctx.fillText(statusLabel, 0, r + 45);
 
     ctx.restore();
 
@@ -988,7 +998,7 @@
     const barW = 190;
     const barH = 10;
     const barX = x - barW / 2;
-    const barY = y + r + 48;
+    const barY = y + r + 56;
     ctx.fillStyle = "rgba(15, 11, 10, 0.85)";
     ctx.strokeStyle = "#4d3931";
     ctx.lineWidth = 1.5;
