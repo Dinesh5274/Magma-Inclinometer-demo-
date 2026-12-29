@@ -1,0 +1,322 @@
+:root {
+  --bg-obsidian: #0f0b0a;
+  --bg-basalt: #1b1513;
+  --bg-panel: rgba(24, 18, 16, 0.94);
+  --border-basalt: #3c2e29;
+  --magma-orange: #ff6b1a;
+  --magma-amber: #ffae34;
+  --magma-red: #e03a28;
+  --safe-teal: #45d1b6;
+  --text-main: #f4ece6;
+  --text-muted: #b39f92;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background:
+    radial-gradient(circle at 50% 110%, rgba(255, 88, 20, 0.24), transparent 55%),
+    linear-gradient(180deg, #120d0c 0%, #0b0807 100%);
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  overflow-x: hidden;
+}
+
+.game-shell {
+  width: min(1140px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hud-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: var(--bg-basalt);
+  border: 1px solid var(--border-basalt);
+  border-radius: 12px;
+  padding: 10px 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-icon {
+  font-size: 1.5rem;
+  color: var(--magma-orange);
+  text-shadow: 0 0 12px rgba(255, 107, 26, 0.7);
+}
+
+.brand h1 {
+  font-size: 1.05rem;
+  letter-spacing: 0.12em;
+  font-weight: 800;
+}
+
+.subtitle {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.hud-stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.stat-pill {
+  background: rgba(10, 8, 7, 0.65);
+  border: 1px solid var(--border-basalt);
+  border-radius: 8px;
+  padding: 4px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 72px;
+}
+
+.stat-label {
+  font-size: 0.6rem;
+  letter-spacing: 0.09em;
+  color: var(--text-muted);
+}
+
+.stat-value {
+  font-size: 0.92rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.target-color {
+  color: var(--safe-teal);
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--border-basalt);
+  background: #261d1a;
+  color: var(--text-main);
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.icon-btn:hover {
+  background: #352823;
+  border-color: var(--magma-orange);
+}
+
+.canvas-stage {
+  position: relative;
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid var(--border-basalt);
+  background: #100b0a;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
+}
+
+#gameCanvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1120 / 620;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 7, 6, 0.72);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+  padding: 16px;
+}
+
+.overlay.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.panel {
+  max-width: 500px;
+  width: 100%;
+  background: var(--bg-panel);
+  border: 1px solid #523b32;
+  border-top: 3px solid var(--magma-orange);
+  border-radius: 14px;
+  padding: 26px 28px;
+  text-align: center;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
+}
+
+.eyebrow {
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  color: var(--magma-amber);
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.eyebrow.success {
+  color: var(--safe-teal);
+}
+
+.eyebrow.danger {
+  color: var(--magma-red);
+}
+
+.panel h2 {
+  font-size: 1.6rem;
+  letter-spacing: 0.06em;
+  margin-bottom: 10px;
+}
+
+.desc {
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  margin-bottom: 18px;
+}
+
+.controls-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 20px;
+  text-align: left;
+  background: rgba(12, 9, 8, 0.65);
+  border: 1px solid var(--border-basalt);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+kbd {
+  display: inline-block;
+  padding: 2px 6px;
+  font-size: 0.72rem;
+  font-family: inherit;
+  font-weight: 700;
+  color: var(--text-main);
+  background: #2b201c;
+  border: 1px solid #59433a;
+  border-radius: 4px;
+  margin-right: 4px;
+}
+
+.primary-btn {
+  border: none;
+  border-radius: 10px;
+  padding: 12px 26px;
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #160d09;
+  background: linear-gradient(135deg, #ffae34 0%, #ff6b1a 100%);
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(255, 107, 26, 0.35);
+  transition: transform 0.12s, filter 0.15s;
+}
+
+.primary-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+.primary-btn:active {
+  transform: translateY(1px);
+}
+
+.control-dock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: var(--bg-basalt);
+  border: 1px solid var(--border-basalt);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+
+.dock-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dock-btn {
+  background: #281e1b;
+  color: var(--text-main);
+  border: 1px solid #4a3730;
+  border-radius: 8px;
+  padding: 9px 14px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.12s, border-color 0.12s;
+}
+
+.dock-btn:hover,
+.dock-btn.active {
+  background: #3d2a22;
+  border-color: var(--magma-orange);
+}
+
+.dock-btn.brake {
+  border-color: rgba(69, 209, 182, 0.45);
+  color: var(--safe-teal);
+}
+
+.dock-btn.brake.active {
+  background: rgba(69, 209, 182, 0.18);
+  border-color: var(--safe-teal);
+}
+
+#dialSlider {
+  width: 190px;
+  accent-color: var(--magma-orange);
+  cursor: pointer;
+}
+
+@media (max-width: 700px) {
+  .controls-grid {
+    grid-template-columns: 1fr;
+  }
+  .control-dock {
+    justify-content: center;
+  }
+  #dialSlider {
+    width: 140px;
+  }
+}

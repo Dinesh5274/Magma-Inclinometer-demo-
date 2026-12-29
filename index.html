@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Magma Inclinometer</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="game-shell">
+    <header class="hud-bar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">&#9651;</span>
+        <div>
+          <h1>MAGMA INCLINOMETER</h1>
+          <p class="subtitle">Volcanic Lava Tube Navigation</p>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-pill">
+          <span class="stat-label">SECTOR</span>
+          <span class="stat-value" id="hudLevel">1 / 4</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">TARGET</span>
+          <span class="stat-value target-color" id="hudTarget">0&deg;</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">DIAL</span>
+          <span class="stat-value" id="hudDial">0&deg;</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">STABILITY</span>
+          <span class="stat-value" id="hudStability">100%</span>
+        </div>
+        <button id="soundToggle" class="icon-btn" type="button" title="Toggle Sound" aria-label="Toggle Sound">&#128266;</button>
+        <button id="restartBtn" class="icon-btn" type="button" title="Restart Sector" aria-label="Restart Sector">&#8635;</button>
+      </div>
+    </header>
+
+    <main class="canvas-stage">
+      <canvas id="gameCanvas" width="1120" height="620" aria-label="Magma Inclinometer game canvas"></canvas>
+
+      <!-- Start Overlay -->
+      <section id="menuOverlay" class="overlay visible" aria-live="polite">
+        <div class="panel">
+          <p class="eyebrow">BASALT-CRUST MECHANISM</p>
+          <h2>MAGMA INCLINOMETER</h2>
+          <p class="desc">
+            Guide a loaded magma-cart across steep volcanic switchbacks.
+            Adjust the basalt-crust inclinometer to match the target slope angle,
+            keep the hanging plumb-bob balanced, and survive erupting lava vents
+            and drifting ash fog.
+          </p>
+          <div class="controls-grid">
+            <div><kbd>A</kbd> / <kbd>&larr;</kbd> <span>Tilt Left</span></div>
+            <div><kbd>D</kbd> / <kbd>&rarr;</kbd> <span>Tilt Right</span></div>
+            <div><kbd>W</kbd> / <kbd>Space</kbd> <span>Brake / Hold</span></div>
+            <div><kbd>R</kbd> <span>Restart Sector</span></div>
+          </div>
+          <button id="startBtn" class="primary-btn" type="button">BEGIN DESCENT</button>
+        </div>
+      </section>
+
+      <!-- Level Clear Overlay -->
+      <section id="clearOverlay" class="overlay" aria-live="polite">
+        <div class="panel">
+          <p class="eyebrow success">SECTOR CLEARED</p>
+          <h2 id="clearTitle">Lava Tube Traversed</h2>
+          <p class="desc" id="clearStats">Cargo delivered intact.</p>
+          <button id="nextBtn" class="primary-btn" type="button">NEXT SECTOR</button>
+        </div>
+      </section>
+
+      <!-- Game Over Overlay -->
+      <section id="gameOverOverlay" class="overlay" aria-live="polite">
+        <div class="panel">
+          <p class="eyebrow danger">CARGO LOST</p>
+          <h2>Platform Over-Tilted</h2>
+          <p class="desc" id="failReason">The payload slid into the magma chamber.</p>
+          <button id="retryBtn" class="primary-btn" type="button">RETRY SECTOR</button>
+        </div>
+      </section>
+
+      <!-- Victory Overlay -->
+      <section id="victoryOverlay" class="overlay" aria-live="polite">
+        <div class="panel">
+          <p class="eyebrow success">EXPEDITION COMPLETE</p>
+          <h2>Master of the Crust</h2>
+          <p class="desc" id="victoryStats">All volcanic switchbacks cleared with the cargo intact!</p>
+          <button id="playAgainBtn" class="primary-btn" type="button">PLAY AGAIN</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="control-dock">
+      <div class="dock-group">
+        <button id="tiltLeftBtn" class="dock-btn" type="button" aria-label="Tilt Left">&larr; TILT LEFT</button>
+        <input id="dialSlider" type="range" min="-35" max="35" step="0.5" value="0" aria-label="Inclinometer angle slider" />
+        <button id="tiltRightBtn" class="dock-btn" type="button" aria-label="Tilt Right">TILT RIGHT &rarr;</button>
+      </div>
+      <div class="dock-group">
+        <button id="brakeBtn" class="dock-btn brake" type="button">HOLD BRAKE (SPACE)</button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
