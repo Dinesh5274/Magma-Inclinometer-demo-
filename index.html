@@ -20,21 +20,34 @@
 
       <div class="hud-stats">
         <div class="stat-pill">
-          <span class="stat-label">SECTOR</span>
+          <span class="stat-label">LEVEL</span>
           <span class="stat-value" id="hudLevel">1 / 4</span>
+        </div>
+        <div class="stat-pill" id="hudDialPill">
+          <span class="stat-label">CURRENT</span>
+          <span class="stat-value" id="hudDial">0&deg;</span>
         </div>
         <div class="stat-pill">
           <span class="stat-label">TARGET</span>
           <span class="stat-value target-color" id="hudTarget">0&deg;</span>
         </div>
-        <div class="stat-pill">
-          <span class="stat-label">DIAL</span>
-          <span class="stat-value" id="hudDial">0&deg;</span>
+        <div class="stat-pill meter-pill">
+          <span class="stat-label">STABILITY <b id="hudStability">100%</b></span>
+          <div class="hud-meter"><div id="hudStabilityBar" class="hud-meter-fill"></div></div>
         </div>
         <div class="stat-pill">
-          <span class="stat-label">STABILITY</span>
-          <span class="stat-value" id="hudStability">100%</span>
+          <span class="stat-label">CARGO</span>
+          <span class="stat-value cargo-safe" id="hudCargo">SAFE</span>
         </div>
+        <div class="stat-pill meter-pill">
+          <span class="stat-label">VISIBILITY <b id="hudFog">100%</b></span>
+          <div class="hud-meter"><div id="hudFogBar" class="hud-meter-fill fog-fill"></div></div>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">TIMER</span>
+          <span class="stat-value timer-color" id="hudTimer">0.0s</span>
+        </div>
+        <button id="pauseBtn" class="icon-btn" type="button" title="Pause Game" aria-label="Pause Game">&#10074;&#10074;</button>
         <button id="soundToggle" class="icon-btn" type="button" title="Toggle Sound" aria-label="Toggle Sound">&#128266;</button>
         <button id="restartBtn" class="icon-btn" type="button" title="Restart Sector" aria-label="Restart Sector">&#8635;</button>
       </div>
@@ -149,6 +162,20 @@
           <h2>Platform Over-Tilted</h2>
           <p class="desc" id="failReason">The payload slid into the magma chamber.</p>
           <button id="retryBtn" class="primary-btn" type="button">RETRY SECTOR</button>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="pauseOverlay" class="overlay" aria-live="polite">
+        <div class="panel">
+          <p class="eyebrow">DESCENT PAUSED</p>
+          <h2>PAUSED</h2>
+          <p class="desc">Take a breath and check the volcanic slope before continuing.</p>
+          <div class="menu-actions">
+            <button id="resumeBtn" class="primary-btn menu-btn" type="button">RESUME</button>
+            <button id="pauseRestartBtn" class="secondary-btn menu-btn" type="button">RESTART SECTOR</button>
+            <button id="pauseMenuBtn" class="secondary-btn menu-btn" type="button">MAIN MENU</button>
+          </div>
         </div>
       </section>
 

@@ -8,7 +8,18 @@
   const hudLevel = document.getElementById("hudLevel");
   const hudTarget = document.getElementById("hudTarget");
   const hudDial = document.getElementById("hudDial");
+  const hudDialPill = document.getElementById("hudDialPill");
   const hudStability = document.getElementById("hudStability");
+  const hudStabilityBar = document.getElementById("hudStabilityBar");
+  const hudCargo = document.getElementById("hudCargo");
+  const hudFog = document.getElementById("hudFog");
+  const hudFogBar = document.getElementById("hudFogBar");
+  const hudTimer = document.getElementById("hudTimer");
+  const pauseBtn = document.getElementById("pauseBtn");
+  const pauseOverlay = document.getElementById("pauseOverlay");
+  const resumeBtn = document.getElementById("resumeBtn");
+  const pauseRestartBtn = document.getElementById("pauseRestartBtn");
+  const pauseMenuBtn = document.getElementById("pauseMenuBtn");
 
   const menuOverlay = document.getElementById("menuOverlay");
   const levelOverlay = document.getElementById("levelOverlay");
@@ -272,6 +283,7 @@
     levelOverlay.classList.toggle("visible", which === "LEVEL_SELECT");
     howToPlayOverlay.classList.toggle("visible", which === "HOW_TO_PLAY");
     creditsOverlay.classList.toggle("visible", which === "CREDITS");
+    pauseOverlay.classList.toggle("visible", which === "PAUSED");
     clearOverlay.classList.toggle("visible", which === STATE.LEVEL_CLEAR);
     gameOverOverlay.classList.toggle("visible", which === STATE.GAME_OVER);
     victoryOverlay.classList.toggle("visible", which === STATE.VICTORY);
@@ -310,12 +322,42 @@
   }
 
   function updateHUD() {
+    const lvl = LEVELS[levelIndex];
+    const err = Math.abs(dialAngle - targetAngle);
+    const aligned = err <= lvl.tolerance * 0.5;
+    const danger = err > lvl.tolerance;
+
     hudLevel.textContent = `${levelIndex + 1} / ${LEVELS.length}`;
     hudTarget.textContent = `${Math.round(targetAngle)}°`;
     hudDial.textContent = `${Math.round(dialAngle)}°`;
-    hudStability.textContent = `${Math.round(stability)}%`;
-    hudStability.style.color =
-      stability > 60 ? "#45d1b6" : stability > 30 ? "#ffae34" : "#e03a28";
+    hudDialPill.classList.toggle("aligned", aligned);
+    hudDialPill.classList.toggle("warning", danger);
+
+    const stabPct = Math.round(stability);
+    hudStability.textContent = `${stabPct}%`;
+    hudStabilityBar.style.width = `${stabPct}%`;
+    const stabColor = stabPct > 60 ? "#45d1b6" : stabPct > 30 ? "#ffae34" : "#e03a28";
+    hudStability.style.color = stabColor;
+    hudStabilityBar.style.backgroundColor = stabColor;
+
+    const slideRatio = Math.abs(cargoSlide) / MAX_CARGO_SLIDE;
+    hudCargo.classList.remove("cargo-safe", "cargo-shifting", "cargo-critical");
+    if (slideRatio > 0.6 || stabPct < 35) {
+      hudCargo.textContent = "CRITICAL";
+      hudCargo.classList.add("cargo-critical");
+    } else if (slideRatio > 0.25 || danger) {
+      hudCargo.textContent = "SHIFTING";
+      hudCargo.classList.add("cargo-shifting");
+    } else {
+      hudCargo.textContent = "SAFE";
+      hudCargo.classList.add("cargo-safe");
+    }
+
+    const visPct = Math.round((1 - lvl.fogDensity * 0.65) * 100);
+    hudFog.textContent = `${visPct}%`;
+    hudFogBar.style.width = `${visPct}%`;
+
+    hudTimer.textContent = `${elapsed.toFixed(1)}s`;
   }
 
   function triggerGameOver(reason) {
@@ -1037,6 +1079,25 @@
   });
   restartBtn.addEventListener("click", () => {
     if (gameState !== STATE.MENU) loadLevel(levelIndex);
+  });
+
+  function togglePause() {
+    if (gameState === STATE.PLAYING) {
+      gameState = "PAUSED";
+      showOverlay("PAUSED");
+    } else if (gameState === "PAUSED") {
+      gameState = STATE.PLAYING;
+      showOverlay(null);
+    }
+  }
+
+  pauseBtn.addEventListener("click", togglePause);
+  resumeBtn.addEventListener("click", togglePause);
+  pauseRestartBtn.addEventListener("click", () => loadLevel(levelIndex));
+  pauseMenuBtn.addEventListener("click", () => {
+    gameState = STATE.MENU;
+    loadLevel(0, true);
+    showOverlay(STATE.MENU);
   });
 
   soundToggle.addEventListener("click", () => {

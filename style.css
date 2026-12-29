@@ -110,6 +110,57 @@ body {
   color: var(--safe-teal);
 }
 
+.timer-color {
+  color: var(--magma-amber);
+}
+
+.meter-pill {
+  min-width: 108px;
+}
+
+.hud-meter {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  margin-top: 3px;
+}
+
+.hud-meter-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  background: var(--safe-teal);
+  transition: width 0.12s linear, background-color 0.2s ease;
+}
+
+.fog-fill {
+  background: linear-gradient(90deg, #ff6b1a, #ffd166);
+}
+
+.stat-pill.aligned {
+  border-color: var(--safe-teal);
+  box-shadow: 0 0 12px rgba(69, 209, 182, 0.45);
+}
+
+.stat-pill.warning {
+  border-color: var(--magma-red);
+  box-shadow: 0 0 10px rgba(224, 58, 40, 0.4);
+}
+
+.cargo-safe {
+  color: var(--safe-teal);
+}
+
+.cargo-shifting {
+  color: var(--magma-amber);
+}
+
+.cargo-critical {
+  color: var(--magma-red);
+}
+
 .icon-btn {
   width: 36px;
   height: 36px;
