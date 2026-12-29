@@ -90,21 +90,22 @@
       ]
     },
     {
-      name: "Cinder Switchbacks",
-      baseSpeed: 64,
-      tolerance: 8.5,
-      fogDensity: 0.38,
+      name: "Magma Descent",
+      baseSpeed: 68,
+      tolerance: 7.5,
+      fogDensity: 0.52,
       points: [
-        { x: 320, y: 120 },
-        { x: 760, y: 200 },
-        { x: 430, y: 280 },
-        { x: 940, y: 350 },
-        { x: 480, y: 440 },
-        { x: 985, y: 520 }
+        { x: 320, y: 115 },
+        { x: 860, y: 195 },
+        { x: 400, y: 275 },
+        { x: 945, y: 345 },
+        { x: 430, y: 445 },
+        { x: 985, y: 525 }
       ],
       vents: [
-        { x: 610, y: 590, targetX: 610, targetY: 290, cycle: 4.8, offset: 0.4, strength: 18 },
-        { x: 820, y: 590, targetX: 820, targetY: 335, cycle: 5.2, offset: 2.3, strength: 17 }
+        { x: 525, y: 590, targetX: 525, targetY: 265, cycle: 4.3, offset: 0.2, strength: 21 },
+        { x: 700, y: 590, targetX: 700, targetY: 325, cycle: 4.0, offset: 1.6, strength: 22 },
+        { x: 860, y: 590, targetX: 860, targetY: 445, cycle: 4.6, offset: 2.8, strength: 20 }
       ]
     },
     {
