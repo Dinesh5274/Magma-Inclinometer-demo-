@@ -715,13 +715,25 @@
       ctx.fill();
 
       if (st.mode === "warn") {
+        // Rising warning smoke plume before eruption
+        for (let s = 0; s < 3; s++) {
+          const puffT = ((elapsed * 1.4 + s * 0.33) % 1);
+          const puffY = H - 52 - puffT * (H - 52 - v.targetY) * 0.65;
+          const puffX = v.x + Math.sin(elapsed * 4 + s * 2.1) * 14;
+          const puffR = 10 + puffT * 20;
+          ctx.fillStyle = `rgba(120, 96, 86, ${(1 - puffT) * (0.28 + st.intensity * 0.3)})`;
+          ctx.beginPath();
+          ctx.arc(puffX, puffY, puffR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
         // Telegraph glow
         ctx.fillStyle = `rgba(255, 174, 52, ${0.25 + st.intensity * 0.55})`;
         ctx.beginPath();
         ctx.arc(v.x, H - 46, 12 + st.intensity * 10, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.strokeStyle = `rgba(255, 110, 30, ${0.22 + st.intensity * 0.35})`;
+        ctx.strokeStyle = `rgba(255, 110, 30, ${0.25 + st.intensity * 0.45})`;
         ctx.setLineDash([6, 6]);
         ctx.lineWidth = 2;
         ctx.beginPath();
@@ -729,6 +741,12 @@
         ctx.lineTo(v.x, v.targetY - 25);
         ctx.stroke();
         ctx.setLineDash([]);
+
+        // Subtle danger label near vent rim
+        ctx.fillStyle = `rgba(255, 210, 120, ${0.45 + st.intensity * 0.5})`;
+        ctx.font = "800 10px 'Segoe UI', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("VENT", v.x, H - 62);
       } else if (st.mode === "erupt") {
         const g = ctx.createLinearGradient(v.x, H - 46, v.x, v.targetY - 40);
         g.addColorStop(0, "rgba(255, 190, 60, 0.85)");
